@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.4.1'
+}
+
+group = 'me.totalfreedom'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    maven {
+        url = 'https://maven.fabricmc.net/'
+    }
+    maven {
+        url = 'https://repo.spongepowered.org/maven/'
+    }
+}
+
+def resolvePaperServerJar = {
+    def override = findProperty('paperServerJar')
+    if (override != null) {
+        return file(override)
+    }
+
+    def searchRoots = [
+        new File(gradle.gradleUserHomeDir, 'caches/paperweight-userdev/v2/work'),
+        new File(System.getProperty('user.home'), '.gradle/caches/paperweight-userdev/v2/work')
+    ].unique()
+
+    def candidates = []
+    searchRoots.each { cacheRoot ->
+        if (cacheRoot.isDirectory()) {
+            cacheRoot.eachDirMatch(~/applyDevBundlePatches_.*/) { dir ->
+                def jar = new File(dir, 'output.jar')
+                if (jar.isFile()) {
+                    candidates << jar
+                }
+            }
+        }
+    }
+
+    if (candidates.isEmpty()) {
+        throw new GradleException(
+            'No mojmap Paper server jar found. Run a paperweight project once or set -PpaperServerJar=/path/to/output.jar'
+        )
+    }
+
+    return candidates.max { it.lastModified() }
+}
+
+dependencies {
+    compileOnly files(resolvePaperServerJar())
+    compileOnly 'com.mojang:datafixerupper:9.0.19'
+    compileOnly 'org.slf4j:slf4j-api:2.0.16'
+    compileOnly 'it.unimi.dsi:fastutil:8.5.15'
+    compileOnly 'space.vectrix.ignite:ignite-api:1.2.1'
+    compileOnly 'net.fabricmc:sponge-mixin:0.17.1+mixin.0.8.7'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+jar {
+    archiveClassifier = 'dev'
+}
+
+shadowJar {
+    archiveBaseName = 'tf-mixins'
+    archiveClassifier = ''
+}
+
+build {
+    dependsOn shadowJar
+}

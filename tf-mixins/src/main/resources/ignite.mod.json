@@ -1,0 +1,7 @@
+{
+  "id": "tf-mixins",
+  "version": "1.0.0",
+  "mixins": [
+    "mixins.tf-mixins.json"
+  ]
+}
