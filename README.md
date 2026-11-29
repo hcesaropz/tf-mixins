@@ -13,25 +13,30 @@ Thanks to our Developer [luke560](https://github.com/luke560) (shroomp) for patc
 1. [Compatibility](#compatibility)
 2. [Compiling](#compiling)
 3. [Configuration and usage](#configuration-and-usage)
-   - Startup flags (optional)
-   - Default configuration
-   - Example log message
+   - [Startup flags (optional)](#startup-flags-optional)
+   - [Default configuration](#default-configuration)
+   - [Example log message](#example-log-message)
 5. [List of mixins](#list-of-mixins)
-   - Disk I/O limits
-   - Count limits
-   - Item size limits
-      - Containers
-      - Player data
-      - Entity data
-      - Save context
-      - Cached data
-    - Decode limits
-    - Packet data limits
-      - Network data packets
-      - Creative inventory packets
-    - Log data limits
-    - Miscellaneous fixes
+   - [Disk I/O limits](#disk-io-limits-disk-feature-disk-limits)
+   - [Count limits](#count-limits-count-always-on)
+   - [Item size limits](#item-size-limits-item)
+      - [Containers](#containers-always-on)
+      - [Player data](#player-data-feature-player-guard)
+      - [Entity data](#entity-data-feature-entity-save-guard)
+      - [Save context](#save-context-always-on)
+      - [Cached data](#cached-data-always-on)
+    - [Decode limits](#decode-limits-codec-feature-decode-limits)
+    - [Packet data limits](#packet-data-limits-network)
+      - [Network data packets](#network-data-packets-feature-network-limits)
+      - [Creative inventory packets](#creative-inventory-packets-feature-creative-guard)
+    - [Log data limits](#log-data-limits-logging-feature-log-limits)
+    - [Miscellaneous fixes](#miscellaneous-fixes-fix-feature-live-inventory-holder)
 6. [Patched exploits/behaviors](#patched-exploitsbehaviors)
+    - [Bad files on disk ("bricked" chunk data)](#log-and-error-message-bombs)
+	- [Log and error message bombs](#bad-files-on-disk-bricked-chunk-data)
+	- [Slow decoding](#slow-decoding)
+	- [Oversized items](#oversized-items)
+	- [Bad items from modded clients](#bad-items-from-modded-clients)
 7. [Contributing](#contributing)
 8. [Comments](#comments)
 
