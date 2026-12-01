@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +56,7 @@ public final class OutputItemGuard
             storeEquipment(output, ops, key, codec, equipment);
             return true;
         }
-        if (value instanceof MerchantOffers)
+        if (value instanceof MerchantOffers || value instanceof PotDecorations)
         {
             if (passThrough())
             {
@@ -64,7 +65,7 @@ public final class OutputItemGuard
             final String reason = storeGuarded(output, key, codec, value);
             if (reason != null)
             {
-                note("all trades", "'" + key + "'", reason);
+                note(value instanceof MerchantOffers ? "all trades" : "pot sherds", "'" + key + "'", reason);
             }
             return true;
         }

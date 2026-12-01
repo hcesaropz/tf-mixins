@@ -23,6 +23,7 @@
     "count.ListTagMixin",
     "count.GenericListCollectorMixin",
     "count.DelegateListBuilderMixin",
+    "count.NbtOpsMixin",
     "network.ByteBufCodecsMixin",
     "disk.ListTagTypeMixin",
     "disk.CompoundTagTypeMixin",

@@ -1,9 +1,10 @@
 # tf-mixins
 An [Ignite](https://github.com/vectrix-space/ignite) mixin mod for the TotalFreedom server that targets oversized item and NBT data.
 
-This project was first started in June 2026 to combat "crash items" that were being used to take down the server. 
-Since then, we have expanded to checking items as they arrive, so most bad items are refused before the server ever has to save them. 
-Most importantly, this allows us to enforce reasonable caps on NBT data at the lowest level without hindering custom items from being enjoyed by players on the server.
+This project was first started in June 2026 to combat "crash items" that were being used to take down our server, TotalFreedom, which is a free-OP server on which every player is given the highest level of permissions.  Naturally, this allows for players to create items with [custom data](https://minecraft.wiki/w/Data_component_format/custom_data) that can sometimes result in "unexpected" server behvior, to say the least.
+
+Since then, we have expanded to checking items as they arrive, so most bad items are refused before the server ever has to save them to disk. 
+Most importantly, this allows us to enforce reasonable caps on item data at a low level without hindering custom items from being enjoyed by players on the server.
 
 Thanks to [amyavi](https://github.com/amyavi/) and [kaboomserver](https://github.com/amyavi/) for their collection of server tweaks, [papermixins](https://github.com/kaboomserver/papermixins).  This server mod was designed to be used in conjunction with *papermixins*, which targets e.g. command and projectile exploits.
 
@@ -11,8 +12,9 @@ Thanks to our Developer [luke560](https://github.com/luke560) (shroomp) for patc
 
 ## Table of contents
 1. [Compatibility](#compatibility)
-2. [Compiling](#compiling)
-3. [Configuration and usage](#configuration-and-usage)
+2. [Download](#download)
+3. [Compiling](#compiling)
+4. [Configuration and usage](#configuration-and-usage)
    - [Startup flags (optional)](#startup-flags-optional)
    - [Default configuration](#default-configuration)
    - [Example log message](#example-log-message)
@@ -50,13 +52,13 @@ Every injection must find its target (`defaultRequire: 1`) so the server will fa
 This mod may also conflict with other mixin mods that patch the same methods (e.g. `ContainerHelper.saveAllItems`, `TagValueOutput.store` or `ServerGamePacketListenerImpl.handleSetCreativeModeSlot`). 
 Most mods, such as *papermixins*, do not patch any of the same methods, and so they should not conflict.
 
+## Download
+To download the tf-mixin mod, you may obtain a working binary file through [Releases](https://github.com/tfreedomorg/tf-mixins/releases).
+
 ## Compiling
-The build uses Gradle with the Shadow plugin and compiles against a Mojang-mapped Paper server jar.
-```bash
-gradle build
-```
-The jar is written to `build/libs/tf-mixins-1.0.0.jar`. 
-By default, the build looks for the Paper jar in the `paperweight-userdev` cache.  To use a specific jar instead:
+The build uses Gradle with the Shadow plugin and compiles against a Mojang-mapped Paper server binary file ("jar"). 
+The binary file is written to `build/libs/tf-mixins-1.0.0.jar`. 
+By default, the build looks for the Paper jar in the `paperweight-userdev` cache.  To use a specific binary file instead:
 ```bash
 gradle build -PpaperServerJar=/path/to/paper-server.jar
 ```
@@ -211,7 +213,7 @@ tf-mixins: refused a creative-inventory item from <player> for slot 7: minecraft
 ```
 
 ## List of mixins
-This mod has 32 mixins (grouped by folder under `mixin/`).  Each one is named after the class it patches, so `NbtIoMixin` patches `NbtIo`.
+This mod has 33 mixins (grouped by folder under `mixin/`).  Each one is named after the class it patches, so `NbtIoMixin` patches `NbtIo`.
 
 ### Disk I/O limits (`disk/`, feature `disk-limits`)
 Protects the server from reading bad files that are already on disk, which would otherwise "brick" chunks or player files so they can't be loaded without freezing the server or running it out of memory.
@@ -231,6 +233,7 @@ Counts the work done while an item is saved: every tag created or copied, plus a
 * **ListTagMixin** - Counts every `add` and copy on a list (for catching "wide" or deeply nested lists).
 * **GenericListCollectorMixin** - Each element merged while a list is encoded counts toward the time limit.
 * **DelegateListBuilderMixin** - Also counts each element added while a list is being built (covers the other half of encoding).
+* **NbtOpsMixin** - Counts the entries of lists built in one step while data is converted to NBT, which skips `add`.
 
 ### Item size limits (`item/`)
 Protects the server from saving oversized items, whether it be in the form of a container, a player, an entity or a single-item block.  The save is run against the nesting and count limits, and leaves out or removes the bad item.
@@ -244,7 +247,7 @@ Protects the server from saving oversized items, whether it be in the form of a 
 * **PlayerEnderChestContainerMixin** - Checks each item in a player's ender chest container.
 
 #### Entity data (feature `entity-save-guard`)
-* **TagValueOutputMixin** - Checks single items, equipment sets and villager trades saved by entities and single-item blocks (dropped items, item frames, armor stands, jukeboxes, lecterns, ...) and excludes oversized ones from the save.  Equipment keeps the slots that pass.
+* **TagValueOutputMixin** - Checks single items, equipment sets, villager trades and decorated pot sherds saved by entities and single-item blocks (dropped items, item frames, armor stands, jukeboxes, lecterns, ...) and excludes oversized ones from the save.  Equipment keeps the slots that pass.
 * **TagValueOutputListMixin** - Checks items saved in lists, such as villager and llama inventories.
 
 #### Save context (always on)
